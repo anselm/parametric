@@ -1,0 +1,7 @@
+name = "insects"
+horizon = "2026"
+repo = "anselm/parametric-insects"
+code = "local"
+deploy = "exe:insect"
+autodeploy = false
+notes = "insect VM answered 404 at the 2026-08-24 survey"
