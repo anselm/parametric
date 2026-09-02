@@ -1,0 +1,7 @@
+name = "fish"
+horizon = "2026"
+repo = "anselm/parametric-fishes"
+code = "local"
+deploy = "exe:fishes"
+autodeploy = true
+notes = "marine VM also runs fish-autodeploy"
