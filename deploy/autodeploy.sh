@@ -8,7 +8,7 @@
 # previous oneshot run finishes (OnUnitInactiveSec).
 set -euo pipefail
 
-REPO_URL="https://github.com/orbitalfoundation/insects.git"
+REPO_URL="https://github.com/anselm/parametric-insects.git"
 BRANCH="main"
 BASE="/srv/autodeploy"
 REPO="$BASE/repo"
