@@ -15,6 +15,55 @@ function orient(spanDir, approxNormal, q) {
   return q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
 }
 
+// A compound-eye cap that hugs the head ellipsoid. For each direction within a cone of
+// half-angle `coverage` around `dir`, the vertex sits on the head's ellipsoid surface
+// (pushed out a hair) — so the eye wraps the head instead of intersecting it. `stalk`
+// lifts the whole cap outward along `dir` (0 = flush; >0 = stalk-eyed, with a stem). The
+// returned Group carries `.eyeMesh` for measurement/fitting.
+function buildEyeCap(o) {
+  const { center, rx, ry, rz, dir, coverage, stalk, material, legMat } = o;
+  const NR = 14, NS = 28;
+  const surfDist = (n) => 1 / Math.sqrt((n.x / rx) ** 2 + (n.y / ry) ** 2 + (n.z / rz) ** 2);
+  const embed = Math.max(rx, ry, rz) * 0.02;
+  const up = Math.abs(dir.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+  const e1 = new THREE.Vector3().crossVectors(dir, up).normalize();
+  const e2 = new THREE.Vector3().crossVectors(dir, e1).normalize();
+  const pos = [], idx = [], n = new THREE.Vector3();
+  for (let i = 0; i <= NR; i++) {
+    const a = (i / NR) * coverage;
+    for (let j = 0; j <= NS; j++) {
+      const b = (j / NS) * Math.PI * 2;
+      n.copy(dir).multiplyScalar(Math.cos(a))
+        .addScaledVector(e1, Math.sin(a) * Math.cos(b))
+        .addScaledVector(e2, Math.sin(a) * Math.sin(b)).normalize();
+      const t = surfDist(n);
+      pos.push(center.x + n.x * (t + embed) + dir.x * stalk,
+               center.y + n.y * (t + embed) + dir.y * stalk,
+               center.z + n.z * (t + embed) + dir.z * stalk);
+    }
+  }
+  for (let i = 0; i < NR; i++) for (let j = 0; j < NS; j++) {
+    const p0 = i * (NS + 1) + j, p1 = p0 + (NS + 1);
+    idx.push(p0, p1, p0 + 1, p0 + 1, p1, p1 + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  const eyeMesh = new THREE.Mesh(g, material); eyeMesh.castShadow = true;
+  const group = new THREE.Group(); group.add(eyeMesh); group.eyeMesh = eyeMesh;
+  // Hidden eye-stalk: a stem from the head surface out to the raised eye. Degenerate at 0.
+  if (stalk > 0.02) {
+    const baseN = dir.clone();
+    const base = center.clone().addScaledVector(baseN, surfDist(baseN));
+    const stemLen = stalk;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(embed * 1.4, embed * 1.8, stemLen, 8), legMat || material);
+    stem.position.copy(base).addScaledVector(dir, stemLen * 0.5);
+    stem.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    group.add(stem);
+  }
+  return group;
+}
+
 // Assembles an insect from the parameter tree: segmented body + six articulated legs +
 // antennae + compound eyes. (Wings + gait layer on next.) The legs and antennae are
 // jointed-limb primitives parented to their sockets; posing sets the joint rotations.
@@ -218,17 +267,25 @@ export class InsectRig extends THREE.Group {
     this.fuzz.push(im);
   }
 
+  // Compound eye as a general ORGAN, not a stuck-on ball: a cap that CONFORMS to the head
+  // ellipsoid (so it wraps the surface instead of poking through it), seated on a hidden
+  // eye-stalk that is degenerate (0) for flush-eyed species and extends for stalk-eyed ones.
+  // Spans the insect range on a few axes: coverage (ant dot → bee half-head → dragonfly
+  // wraparound), stalk (flush → raised), facing direction. Fit to real eyes via headcloud.
   _buildEyes() {
-    const r = Math.max(this.p.body.head.w * this.p.head.eye, 0.01);
+    const h = this.p.body.head, e = this.p.head;
     this.eyeMeshes = [];
+    if ((e.eye ?? 0) <= 0) return;
+    const center = new THREE.Vector3(h.len * 0.5, 0, 0);           // head centre (headGroup-local)
+    const rx = h.len * 0.5, ry = h.h * 0.5, rz = h.w * 0.5;        // head ellipsoid radii
+    const coverage = 0.35 + (e.eye ?? 0.2) * 1.7;                  // cap half-angle (eye size → wrap)
+    const stalk = e.eyeStalk ?? 0;
+    const fwdBias = e.eyeForward ?? 0.15, upBias = e.eyeRise ?? 0.5;
     for (const sock of this.bodyParts.eyeSockets) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), this.eyeMat);
-      eye.position.copy(sock.pos);
-      // Vertical oval hugging the head side: short front-to-back, tall, flattened to the flank.
-      eye.scale.set(0.6, 1.4, 0.44);  // flattened against the head flank (embedded, not a poking ball)
-      eye.castShadow = true;
-      sock.parent.add(eye);
-      this.eyeMeshes.push(eye);
+      const dir = new THREE.Vector3(fwdBias, upBias, sock.side * 1.0).normalize();
+      const cap = buildEyeCap({ center, rx, ry, rz, dir, coverage, stalk, material: this.eyeMat, legMat: this.legMat });
+      sock.parent.add(cap);
+      this.eyeMeshes.push(cap.eyeMesh);
     }
   }
 

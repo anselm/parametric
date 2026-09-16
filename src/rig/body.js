@@ -107,7 +107,7 @@ export function buildBody(p, material) {
   const eyeSockets = [];
   for (const side of [-1, 1]) {
     // Upper-rear of the head side, leaving the face (front + lower) clear — as in life.
-    eyeSockets.push({ pos: new THREE.Vector3(b.head.len * 0.42, b.head.h * 0.36, side * b.head.w * 0.3), side, parent: headGroup });
+    eyeSockets.push({ pos: new THREE.Vector3(b.head.len * 0.46, b.head.h * 0.46, side * b.head.w * 0.26), side, parent: headGroup });
   }
 
   return { root, headGroup, headMesh: head, abGroup, thorax, connectors, legSockets, antennaSockets, wingSockets, eyeSockets,

@@ -118,10 +118,6 @@ export default {
   },
   "honeybee": {
     "body": {
-      "head": {
-        "len": 0.303,
-        "h": 0.243
-      },
       "thorax": {
         "len": 0.256,
         "h": 0.361
@@ -135,9 +131,6 @@ export default {
       "femur": 0.231,
       "tibia": 0.262,
       "tarsus": 0.155
-    },
-    "head": {
-      "eye": 0.158
     },
     "antennae": {
       "len": 0.372
