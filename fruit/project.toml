@@ -1,0 +1,7 @@
+name = "fruit"
+horizon = "2026"
+repo = "anselm/parametric-fruit"
+code = "local"
+deploy = "exe:fruit"
+autodeploy = true
+notes = ""
