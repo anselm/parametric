@@ -41,6 +41,8 @@ and what he wants thought about next.
 ## Where things are
 
 - Repo: `anselm/parametric` (public). Clone on canada1 at `~/projects/2026/parametric`.
+- Room: tmux `parametric` on canada1, opened 2026-12-24 (`bin/spawn parametric` in the harness). The
+  repository is also fit for a Claude cloud environment; none exists yet.
 - `bin/build-site.mjs`: builds every study into `out/<study>/` and writes `out/index.html`.
 - `.github/workflows/publish.yml`: runs that on a push and uploads to the Pages project
   `parametric`. The Cloudflare token is the repository secret `CLOUDFLARE_API_TOKEN`.
