@@ -1,0 +1,7 @@
+name = "flowers"
+horizon = "2026"
+repo = "anselm/parametric-flowers"
+code = "local"
+deploy = "exe:flowers"
+autodeploy = true
+notes = ""
