@@ -1,0 +1,7 @@
+node_modules/
+dist/
+out/
+.DS_Store
+# house skills are installed here at session start in a cloud environment; skills written for
+# this repository are kept (add an exception line for each)
+.claude/skills/*

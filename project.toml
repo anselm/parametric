@@ -1,0 +1,8 @@
+name = "parametric"
+horizon = "2026"
+repo = "anselm/parametric"
+code = "local"
+deploy = "cloudflare-pages"
+status = "active"        # active | parked (struck through on the dashboard) | archived (hidden)
+autodeploy = true
+notes = "one repo for the parametric life-form studies (fish, flowers, fruit, insects, nudibranchs, siphonophores), merged 2026-12-24 with history; push to main publishes https://parametric-ab1.pages.dev (GitHub Actions to Pages project parametric). The six original repos and their exe.dev VMs are left as they were."

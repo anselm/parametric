@@ -1,0 +1,20 @@
+name: Publish
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: publish, cancel-in-progress: true }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build every study into out/
+        run: node bin/build-site.mjs out
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 2605df43e600806f95b1b5c012d2acbd
+          command: pages deploy out --project-name=parametric --branch=main --commit-dirty=true
